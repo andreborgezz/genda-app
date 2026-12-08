@@ -119,14 +119,15 @@ export async function insertAppointment(
 
 export async function updateAppointmentStatusById(
   id: string,
+  establishmentId: string,
   status: AppointmentStatus
 ): Promise<{ id: string; status: AppointmentStatus } | null> {
   const result = await query<{ id: string; status: AppointmentStatus }>(
     `UPDATE public.appointments
-     SET status = $2, updated_at = now()
-     WHERE id = $1
+     SET status = $3, updated_at = now()
+     WHERE id = $1 AND establishment_id = $2
      RETURNING id, status`,
-    [id, status]
+    [id, establishmentId, status]
   );
   return result.rows[0] ?? null;
 }

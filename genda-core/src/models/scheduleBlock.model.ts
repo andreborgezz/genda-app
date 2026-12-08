@@ -73,6 +73,13 @@ export async function createScheduleBlock(
   return result.rows[0];
 }
 
-export async function deleteScheduleBlockById(id: string): Promise<void> {
-  await query(`DELETE FROM public.schedule_blocks WHERE id = $1`, [id]);
+export async function deleteScheduleBlockById(
+  id: string,
+  establishmentId: string
+): Promise<boolean> {
+  const result = await query(
+    `DELETE FROM public.schedule_blocks WHERE id = $1 AND establishment_id = $2 RETURNING id`,
+    [id, establishmentId]
+  );
+  return (result.rowCount ?? 0) > 0;
 }

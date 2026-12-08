@@ -155,12 +155,17 @@ export async function createAdminService(req: Request, res: Response, next: Next
 
 export async function updateAdminService(req: Request, res: Response, next: NextFunction) {
   try {
+    const estId = await getScopedEstablishmentId(req as AuthenticatedRequest);
+    if (!estId) {
+      res.status(404).json({ error: 'Estabelecimento não encontrado.' });
+      return;
+    }
     const parsed = serviceSchema.partial().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.issues[0]?.message || 'Dados inválidos.' });
       return;
     }
-    const service = await updateServiceById(String(req.params.id), parsed.data);
+    const service = await updateServiceById(String(req.params.id), estId, parsed.data);
     if (!service) {
       res.status(404).json({ error: 'Serviço não encontrado.' });
       return;
@@ -173,7 +178,12 @@ export async function updateAdminService(req: Request, res: Response, next: Next
 
 export async function deleteAdminService(req: Request, res: Response, next: NextFunction) {
   try {
-    const deleted = await deleteServiceById(String(req.params.id));
+    const estId = await getScopedEstablishmentId(req as AuthenticatedRequest);
+    if (!estId) {
+      res.status(404).json({ error: 'Estabelecimento não encontrado.' });
+      return;
+    }
+    const deleted = await deleteServiceById(String(req.params.id), estId);
     if (!deleted) {
       res.status(404).json({ error: 'Serviço não encontrado.' });
       return;
@@ -292,7 +302,16 @@ export async function createAdminBlock(req: Request, res: Response, next: NextFu
 
 export async function deleteAdminBlock(req: Request, res: Response, next: NextFunction) {
   try {
-    await deleteScheduleBlockById(String(req.params.id));
+    const estId = await getScopedEstablishmentId(req as AuthenticatedRequest);
+    if (!estId) {
+      res.status(404).json({ error: 'Estabelecimento não encontrado.' });
+      return;
+    }
+    const deleted = await deleteScheduleBlockById(String(req.params.id), estId);
+    if (!deleted) {
+      res.status(404).json({ error: 'Bloqueio não encontrado.' });
+      return;
+    }
     res.json({ deleted: true });
   } catch (err) {
     next(err);
@@ -395,6 +414,11 @@ export async function updateAdminAppointmentStatus(
   next: NextFunction
 ) {
   try {
+    const estId = await getScopedEstablishmentId(req as AuthenticatedRequest);
+    if (!estId) {
+      res.status(404).json({ error: 'Estabelecimento não encontrado.' });
+      return;
+    }
     const parsed = statusSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Status inválido.' });
@@ -402,6 +426,7 @@ export async function updateAdminAppointmentStatus(
     }
     const appointment = await updateAppointmentStatusById(
       String(req.params.id),
+      estId,
       parsed.data.status
     );
     if (!appointment) {
@@ -414,10 +439,16 @@ export async function updateAdminAppointmentStatus(
   }
 }
 
+const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+
 export async function uploadAdminImage(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.file) {
       res.status(400).json({ error: 'Nenhum arquivo enviado.' });
+      return;
+    }
+    if (!ALLOWED_MIME.includes(req.file.mimetype)) {
+      res.status(400).json({ error: 'Formato não permitido. Use JPG, PNG ou WebP.' });
       return;
     }
     if (!isR2Configured()) {

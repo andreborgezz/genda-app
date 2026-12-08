@@ -8,7 +8,8 @@ export function isR2Configured(): boolean {
     env.r2.endpoint &&
       env.r2.bucket &&
       env.r2.accessKeyId &&
-      env.r2.secretAccessKey
+      env.r2.secretAccessKey &&
+      env.r2.publicUrl.trim()
   );
 }
 

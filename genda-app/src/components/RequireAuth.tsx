@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import gendaLogo from '../assets/genda-logo-horizontal-dots.svg';
 import { authApi, clearAuthSession, getAuthToken } from '../services/api';
+import { GendaLoader } from './GendaLoader';
 
 export function RequireAuth() {
   const token = getAuthToken();
@@ -30,12 +30,7 @@ export function RequireAuth() {
   }, [token]);
 
   if (status === 'checking') {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F9FF] gap-3">
-        <img src={gendaLogo} alt="Genda" className="h-8 animate-pulse" />
-        <p className="text-xs font-medium text-[#5A6B82]">Verificando sessão...</p>
-      </div>
-    );
+    return <GendaLoader message="Verificando sessão..." />;
   }
 
   if (status === 'unauthorized') {

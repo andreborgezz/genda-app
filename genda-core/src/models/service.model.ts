@@ -80,6 +80,7 @@ export async function createService(
 
 export async function updateServiceById(
   id: string,
+  establishmentId: string,
   data: Partial<{
     name: string;
     category: string;
@@ -93,19 +94,20 @@ export async function updateServiceById(
 ): Promise<ServiceRow | null> {
   const result = await query<ServiceRow>(
     `UPDATE public.services
-     SET name = COALESCE($2, name),
-         category = COALESCE($3, category),
-         description = COALESCE($4, description),
-         duration_minutes = COALESCE($5, duration_minutes),
-         price_cents = COALESCE($6, price_cents),
-         image_url = CASE WHEN $7::boolean THEN $8 ELSE image_url END,
-         is_active = COALESCE($9, is_active),
-         sort_order = COALESCE($10, sort_order),
+     SET name = COALESCE($3, name),
+         category = COALESCE($4, category),
+         description = COALESCE($5, description),
+         duration_minutes = COALESCE($6, duration_minutes),
+         price_cents = COALESCE($7, price_cents),
+         image_url = CASE WHEN $8::boolean THEN $9 ELSE image_url END,
+         is_active = COALESCE($10, is_active),
+         sort_order = COALESCE($11, sort_order),
          updated_at = now()
-     WHERE id = $1
+     WHERE id = $1 AND establishment_id = $2
      RETURNING *`,
     [
       id,
+      establishmentId,
       data.name ?? null,
       data.category ?? null,
       data.description ?? null,
@@ -120,7 +122,13 @@ export async function updateServiceById(
   return result.rows[0] ?? null;
 }
 
-export async function deleteServiceById(id: string): Promise<boolean> {
-  const result = await query(`DELETE FROM public.services WHERE id = $1 RETURNING id`, [id]);
+export async function deleteServiceById(
+  id: string,
+  establishmentId: string
+): Promise<boolean> {
+  const result = await query(
+    `DELETE FROM public.services WHERE id = $1 AND establishment_id = $2 RETURNING id`,
+    [id, establishmentId]
+  );
   return (result.rowCount ?? 0) > 0;
 }

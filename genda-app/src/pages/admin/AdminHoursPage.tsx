@@ -100,7 +100,14 @@ export function AdminHoursPage() {
       {/* Dias da semana */}
       <section className="genda-card divide-y divide-[#DBEAFE]">
         {loading ? (
-          <div className="p-6 text-sm text-[#5A6B82]">Carregando horários...</div>
+          <div className="space-y-3">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div
+                key={n}
+                className="h-14 rounded-xl bg-[#F4F8FF] border border-[#DBEAFE] animate-pulse"
+              />
+            ))}
+          </div>
         ) : (
           hours.map((h) => (
             <div

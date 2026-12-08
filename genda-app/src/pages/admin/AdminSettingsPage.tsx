@@ -73,7 +73,13 @@ export function AdminSettingsPage() {
   }
 
   if (loading || !form) {
-    return <div className="p-6 text-sm text-[#5A6B82]">Carregando configurações...</div>;
+    return (
+      <div className="space-y-4">
+        <div className="h-8 w-56 rounded-xl bg-white border border-[#DBEAFE] animate-pulse" />
+        <div className="h-44 rounded-2xl bg-white border border-[#DBEAFE] animate-pulse" />
+        <div className="h-64 rounded-2xl bg-white border border-[#DBEAFE] animate-pulse" />
+      </div>
+    );
   }
 
   return (

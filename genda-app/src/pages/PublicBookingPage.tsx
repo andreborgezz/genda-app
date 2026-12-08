@@ -12,6 +12,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import gendaLogo from '../assets/genda-logo-horizontal-dots.svg';
+import { GendaLoader } from '../components/GendaLoader';
 import { DEFAULT_SLUG, publicApi } from '../services/api';
 import type { Establishment, ServiceItem, SlotOption, WorkingHour } from '../types/genda';
 import {
@@ -203,12 +204,7 @@ export function PublicBookingPage() {
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F9FF] gap-3">
-        <img src={gendaLogo} alt="Genda" className="h-8 animate-pulse" />
-        <p className="text-sm text-[#5A6B82]">Carregando agenda...</p>
-      </div>
-    );
+    return <GendaLoader message="Carregando agenda..." />;
   }
 
   if (error || !establishment) {

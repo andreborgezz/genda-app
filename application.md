@@ -1,10 +1,16 @@
 # Genda — Documentação de Arquitetura e Contexto (`application.md`)
 
+User test:  
+- [borges01andre@gmail.com](mailto:borges01andre@gmail.com)
+
+- Andre10efaixaa
+
 ## 1. Visão Geral do Projeto
 
 O **Genda** é um sistema de agendamento online voltado para profissionais e estúdios de estética, beleza, barbearias e cuidados pessoais. O foco principal é oferecer uma **experiência pública sem fricção** (sem login, senha ou e-mail obrigatório) combinada a um **painel completo de gestão** para o profissional/dono.
 
 ### Identidade Visual
+
 - **Tema:** Claro (`#FFFFFF` base, `#F8F9FF` fundo de página, `#F4F8FF` superfícies secundárias).
 - **Cores principais:** Azul Royal (`#1D4ED8` para ações e seleções), Azul Marinho (`#1E3A8A` para títulos e preços), Verde Esmeralda (`#10B981` para confirmações e status ativos), Bordas (`#DBEAFE`).
 - **Tipografia:** `Plus Jakarta Sans`.
@@ -50,6 +56,7 @@ genda-app/ (raiz do repositório)
 ```
 
 ### Estratégia de Branches
+
 - **`main`**: Branch ativa de desenvolvimento e commits contínuos.
 - **`prod`**: Branch de produção criada a partir da base estável para deploys controlados.
 
@@ -62,6 +69,7 @@ genda-app/ (raiz do repositório)
 - **Scripts:** localizados em `database/001_schema.sql` e `database/002_seed.sql`.
 
 ### Tabelas Principais
+
 1. **`public.establishments`**
    - Armazena os dados do estúdio/profissional: `id`, `slug` (único, ex: `studio-aura`), `name`, `subtitle`, `bio`, `logo_url`, `banner_url`, `primary_color`, `address`, `address_complement`, `whatsapp`.
    - Regras globais de agenda: `slot_interval_minutes` (padrão 30), `min_advance_minutes` (padrão 60), `max_future_days` (padrão 30).
@@ -83,15 +91,18 @@ genda-app/ (raiz do repositório)
 ## 4. Backend (`genda-core`) e Serviços Externos
 
 ### Docker Compose (Container Único)
+
 O arquivo `genda-core/docker-compose.yml` sobe **apenas o serviço `genda-core`** na porta `4000`, conectando-se externamente ao Supabase e ao Cloudflare R2 via variáveis de ambiente (`.env`).
 
 ### Integração Cloudflare R2
+
 - **Bucket:** `genda-dev`
 - **Endpoint S3:** `https://ef97a1179c0ed6484714045cb9783f49.r2.cloudflarestorage.com`
 - **SDK:** `@aws-sdk/client-s3` (`PutObjectCommand`) via `POST /api/admin/upload` (campo `file` em `multipart/form-data` + `folder` `estabelecimentos` ou `servicos`).
 - **Variáveis necessárias no `.env` do `genda-core`:** `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` (além de `R2_ENDPOINT`, `R2_BUCKET`, `R2_REGION=auto`).
 
 ### Rotas da API
+
 - **Saúde:**
   - `GET /health` — Verifica conexão com Supabase (`SELECT 1`) e status de configuração do R2.
 - **Públicas (`/api/public`):**
@@ -114,6 +125,7 @@ O arquivo `genda-core/docker-compose.yml` sobe **apenas o serviço `genda-core`*
 ## 5. Frontend (`genda-app`) — Fluxos e Telas
 
 ### Fluxo Público (`/` e `/:slug`)
+
 - **Página única responsiva** (`PublicBookingPage.tsx`) com **3 passos progressivos na mesma tela**:
   1. **Passo 1 — Serviço:** Filtro por categoria e seleção do serviço (duração + preço).
   2. **Passo 2 — Dia e Horário:** Inicia **bloqueado/acinzentado** (`opacity-50 pointer-events-none`) até o cliente escolher um serviço no Passo 1. Exibe carrossel horizontal de dias e grade de horários em tempo real.
@@ -121,7 +133,9 @@ O arquivo `genda-core/docker-compose.yml` sobe **apenas o serviço `genda-core`*
 - **Resumo & Confirmação:** Dock fixo no rodapé no mobile e card lateral fixo no desktop. Após confirmar, exibe tela de sucesso com link direto para enviar o comprovante no WhatsApp do estúdio.
 
 ### Painel do Profissional (`/painel`)
+
 Layout responsivo (`AdminLayout.tsx`) com sidebar fixa no desktop e barra inferior fixa no mobile:
+
 1. **`/painel` (`AdminAgendaPage.tsx`)**: Visão do dia, seletor rápido de datas, cards de resumo (Atendimentos, Concluídos, Previsto) e linha do tempo com ações (WhatsApp do cliente, Concluir, Cancelar).
 2. **`/painel/servicos` (`AdminServicesPage.tsx`)**: CRUD completo de serviços com upload de foto para o R2 e edição das Regras Globais de Agenda (`slot_interval_minutes`, `min_advance_minutes`, `max_future_days`).
 3. **`/painel/horarios` (`AdminHoursPage.tsx`)**: Configuração da jornada semanal (Seg–Dom, abertura, fechamento, intervalo) e criação/remoção de bloqueios pontuais de agenda.
@@ -133,14 +147,16 @@ Layout responsivo (`AdminLayout.tsx`) com sidebar fixa no desktop e barra inferi
 
 1. **Backend (`genda-core` em Docker):**
    ```bash
-   cd genda-core
-   docker compose up -d --build
+    cd genda-core
+    docker compose up -d --build
    ```
-   API disponível em `http://localhost:4000` (`/health`).
 
+    API disponível em `http://localhost:4000` (`/health`).
 2. **Frontend (`genda-app`):**
    ```bash
-   cd genda-app
-   npm run dev
+    cd genda-app
+    npm run dev
    ```
-   Interface disponível em `http://localhost:5173` (página pública) e `http://localhost:5173/painel` (painel do profissional).
+
+    Interface disponível em `http://localhost:5173` (página pública) e `http://localhost:5173/painel` (painel do profissional).
+

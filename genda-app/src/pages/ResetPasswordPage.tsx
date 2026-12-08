@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Loader2,
   Lock,
   Mail,
   ShieldCheck,
@@ -234,6 +235,7 @@ export function ResetPasswordPage() {
                 disabled={loading || success}
                 className="w-full h-12 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-[#93C5FD] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {loading ? 'Redefinindo...' : 'Redefinir senha'}
                 {!loading && <ArrowRight className="w-4 h-4" />}
               </button>

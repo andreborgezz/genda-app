@@ -8,10 +8,10 @@ import {
   LogOut,
   Mail,
   Scissors,
-  Sparkles,
+  User,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import gendaLogo from '../assets/genda-logo-horizontal-dots.svg';
 import { adminApi, clearAuthSession, getStoredUser } from '../services/api';
 import type { AuthUser, Establishment } from '../types/genda';
@@ -55,6 +55,7 @@ const MOBILE_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 export function AdminLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [establishment, setEstablishment] = useState<Establishment | null>(null);
   const [user] = useState<AuthUser | null>(() => getStoredUser());
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,6 +80,14 @@ export function AdminLayout() {
   }, [menuOpen]);
 
   const publicPath = establishment?.slug ? `/${establishment.slug}` : '/';
+  const userInitials = user?.name
+    ? user.name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('')
+    : '';
 
   function handleLogout() {
     setMenuOpen(false);
@@ -190,22 +199,18 @@ export function AdminLayout() {
             }`}
           >
             <div className="w-10 h-10 rounded-full bg-[#F4F8FF] border border-[#DBEAFE] overflow-hidden flex items-center justify-center shrink-0">
-              {establishment?.logo_url ? (
-                <img
-                  src={establishment.logo_url}
-                  alt={establishment.name}
-                  className="w-full h-full object-cover"
-                />
+              {userInitials ? (
+                <span className="text-xs font-bold text-[#1D4ED8]">{userInitials}</span>
               ) : (
-                <Sparkles className="w-4 h-4 text-[#1D4ED8]" />
+                <User className="w-4 h-4 text-[#1D4ED8]" />
               )}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-[#1E3A8A] truncate">
-                {establishment?.name || 'Meu Estúdio'}
+                {user?.name || 'Minha Conta'}
               </p>
               <p className="text-xs text-[#5A6B82] truncate">
-                {establishment?.slug ? `genda.me/${establishment.slug}` : 'Configurar perfil'}
+                {user?.email || 'Conta profissional'}
               </p>
             </div>
             <ChevronsUpDown className="w-4 h-4 text-[#5A6B82] shrink-0" />
@@ -252,7 +257,10 @@ export function AdminLayout() {
           </Link>
         </div>
 
-        <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:px-8 lg:pt-4 lg:pb-8">
+        <div
+          key={location.pathname}
+          className="max-w-5xl mx-auto p-4 sm:p-6 lg:px-8 lg:pt-4 lg:pb-8 animate-genda-in"
+        >
           <Outlet />
         </div>
       </main>
